@@ -1,53 +1,131 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Polta Scout</title>
+<title>Polta Scout</title><meta name="description" content="Clash Royale top decks and deck matchups from the top 1000 players">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0f1420;color:#e8ecf3}
-header{padding:16px 20px;background:#18203a;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-h1{margin:0;font-size:22px}small{color:#9aa6bf}
-nav button{background:#26304f;color:#e8ecf3;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:15px}
-nav button.on{background:#4c7dff}
-main{max-width:1000px;margin:auto;padding:16px}
-.deck{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:400px}
-.deck img{width:100%}
-.row{background:#18203a;border-radius:10px;padding:10px;margin:8px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.stat{min-width:90px}.big{font-size:22px;font-weight:700}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-input{width:100%;padding:8px;border-radius:8px;border:0;background:#26304f;color:#fff;font-size:15px;box-sizing:border-box}
-.list{max-height:200px;overflow:auto}.list div{padding:6px;cursor:pointer;border-bottom:1px solid #26304f}.list div:hover{background:#26304f}
-.res{text-align:center;padding:20px;background:#18203a;border-radius:10px;margin-top:16px}
-.bar{height:14px;border-radius:7px;background:#ff5c6c;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#4c7dff}
-@media(max-width:640px){.vs{grid-template-columns:1fr}}
+:root{--bg:#040508;--card:#0f1318;--card2:#161c24;--line:#1f2731;--text:#e8edf5;--mute:#8492a6;--blue:#3b82f6;--green:#5fd6a5;--red:#f0616d;--gold:#ffaa0a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cond{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800}
+header.nav{position:sticky;top:0;z-index:5;height:64px;display:flex;align-items:center;gap:40px;padding:0 24px;background:#0f1318ee;border-bottom:1px solid var(--line)}
+.logo{font-size:23px;letter-spacing:.5px}.logo span{color:var(--blue)}
+nav{display:flex;height:100%}nav a{display:flex;align-items:center;padding:0 14px;color:var(--mute);font-weight:600;text-decoration:none;border-bottom:3px solid transparent;border-top:3px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--text)}nav a.on{color:#60a5fa;border-bottom-color:var(--blue)}
+.strip{background:#12233a;text-align:center;padding:7px 12px;font-size:13px;color:#a9b7ca}.strip b{color:#fff}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,#2a2114,transparent 45%)}
+h2{font-size:18px;margin:0}h1{font-size:48px;line-height:1;margin:14px 0 18px;text-transform:uppercase}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 12px}.sh a,.mute{color:var(--mute);font-size:13px;text-decoration:none}
+.pod{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:26px 0 20px;border-bottom:1px solid var(--line)}
+.pod button{background:none;border:0;min-width:0;padding:0 8px;text-align:center}.pod button+button{border-left:1px solid var(--line)}
+.av{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent);display:grid;place-items:center;font-size:26px;background:#1a2030;color:var(--c)}
+.first .av{width:80px;height:80px;font-size:34px}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pts{font-size:20px;font-weight:800;color:var(--c)}
+.lb{display:grid;grid-template-columns:1fr 1fr;padding:0 20px;column-gap:40px}
+.lb button{display:flex;gap:12px;align-items:center;min-width:0;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 0;text-align:left}
+.lb button:nth-last-child(-n+2){border-bottom:0}.lb .nm{flex:1}.rk{width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--mute);font-weight:700}
+.car{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-color:#2a3442 transparent}.car>*{flex:0 0 284px;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(284px,1fr));gap:16px}
+.dk{background:linear-gradient(#14223f,var(--card) 38%);border-radius:16px;padding:0 14px 14px}
+.dt{display:flex;justify-content:space-between;align-items:center;height:62px}
+.rb{align-self:flex-start;width:36px;height:48px;padding-top:8px;text-align:center;font-size:21px;line-height:1.2;background:var(--c,#334155);color:var(--k,#dbe4f0);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.ex{display:flex;align-items:center;gap:6px;font-size:22px}.ex i{width:14px;height:14px;background:#d53af0;border-radius:50% 50% 50% 0;transform:rotate(135deg)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cards img{width:100%;aspect-ratio:5/6;object-fit:contain;display:block}
+.st{display:flex;justify-content:space-between;margin:12px 2px;font-size:19px}.st small{font-size:12px;color:var(--mute);letter-spacing:.6px;font-weight:600}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:0;border-radius:10px;padding:10px;background:#222b36;font-weight:600;font-size:14px;text-align:center;text-decoration:none;color:var(--text)}.btn.w{background:#fff;color:#0b0f15}
+.fl{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}.seg{display:flex;border:1px solid var(--line);background:var(--card)}.seg button{border:0;background:none;padding:9px 14px;font-weight:600;color:var(--mute)}.seg button.on{background:var(--blue);color:#fff}
+input{background:var(--card);border:1px solid var(--line);padding:10px 14px;width:100%;min-width:0}.fl input{flex:1 1 200px;width:auto}input::placeholder{color:var(--mute)}
+.vs{display:grid;grid-template-columns:1fr 44px 1fr;gap:12px;align-items:center}.vs>b{text-align:center;font-size:26px;color:var(--mute)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;align-self:stretch}button.side{text-align:left}button.side:not(:disabled):hover{border-color:var(--blue)}button.side:disabled{cursor:default;color:inherit}
+.side .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.sr{position:relative;margin-bottom:12px}.ls{position:absolute;left:0;right:0;top:100%;z-index:3;max-height:260px;overflow:auto;background:var(--card2);box-shadow:0 12px 30px #000a}.ls button{display:flex;gap:10px;width:100%;border:0;background:none;padding:10px 14px;text-align:left}.ls button:hover,.ls button:focus{background:#222b36}
+.emp{min-height:180px;display:grid;place-items:center;color:var(--mute);text-align:center}
+.res{margin-top:16px;padding:22px;text-align:center}.nums{display:flex;justify-content:space-between;font-size:44px;line-height:1.1}
+.bar{height:12px;border-radius:6px;overflow:hidden;background:var(--red);margin:10px 0 14px}.bar i{display:block;height:100%;background:var(--blue)}
+.a{color:#60a5fa}.b{color:var(--red)}.g{color:var(--green)}
+footer{border-top:1px solid var(--line);padding:22px 16px;text-align:center;color:var(--mute);font-size:12px}
+@media(max-width:700px){header.nav{gap:8px;padding:0 12px}.logo{font-size:19px}nav a{padding:0 8px;font-size:13px}.lb{grid-template-columns:1fr}.lb button:nth-last-child(2){border-bottom:1px solid var(--line)}.vs{grid-template-columns:1fr}h1{font-size:38px}.nums{font-size:34px}}
 </style></head><body>
-<header><h1>Polta Scout</h1><nav><button id="t1" class="on" onclick="tab(1)">Top decks</button> <button id="t2" onclick="tab(2)">Matchup</button></nav><small id="upd"></small></header>
+<header class="nav"><div class="logo cond">POLTA<span>SCOUT</span></div><nav><a href="#home">Home</a><a href="#decks">Popular Decks</a><a href="#matchup">Matchup</a></nav></header>
+<div class="strip" id="strip">Loading stats…</div>
 <main>
-<section id="s1"><small>Top 1000 Path of Legends, last 7 days. Min 15 games.</small><div id="top"></div></section>
-<section id="s2" hidden>
-<div class="vs"><div><b>Player 1</b><input id="q1" placeholder="Search top 1000 name or #tag" oninput="search(1)"><div class="list" id="l1"></div><div id="p1"></div></div>
-<div><b>Player 2</b><input id="q2" placeholder="Search top 1000 name or #tag" oninput="search(2)"><div class="list" id="l2"></div><div id="p2"></div></div></div>
-<div id="out"></div></section>
+<section id="v-home" hidden>
+ <div class="panel"><div class="ph"><h2>Leaderboard</h2><span class="mute">PLAYERS <b id="pc" style="color:#fff"></b></span></div><div class="pod" id="pod"></div><div class="lb" id="lb"></div></div>
+ <div class="sh"><h2>Top 20 Popular Decks</h2><a href="#decks">All decks ›</a></div><div class="car" id="car"></div>
+ <div id="qz"><div class="sh"><h2>Which deck wins this matchup?</h2><span class="mute">Pick a deck</span></div><div class="vs" id="quiz"></div><div style="text-align:center;margin-top:14px"><button class="btn" id="qn">Next matchup</button></div></div>
+</section>
+<section id="v-decks" hidden><h1 class="cond">Popular Decks</h1>
+ <div class="fl"><div class="seg"><button id="so-g" class="on">Popularity</button><button id="so-w">Win rate</button></div><input id="cf" aria-label="Filter by card" placeholder="Filter by card, e.g. Hog Rider, Log"></div>
+ <div class="grid" id="grid"></div></section>
+<section id="v-matchup" hidden><h1 class="cond">Matchup</h1>
+ <div class="vs"><div class="side"><div class="sr"><input id="q1" aria-label="Player 1" autocomplete="off" placeholder="Player 1: name or #tag"><div class="ls" id="l1"></div></div><div id="p1" class="emp">Pick a top 1000 player</div></div><b class="cond">VS</b>
+ <div class="side"><div class="sr"><input id="q2" aria-label="Player 2" autocomplete="off" placeholder="Player 2: name or #tag"><div class="ls" id="l2"></div></div><div id="p2" class="emp">Pick a top 1000 player</div></div></div>
+ <div id="out"></div></section>
 </main>
+<footer>Polta Scout is not affiliated with, endorsed, sponsored, or specifically approved by Supercell. See Supercell's Fan Content Policy.</footer>
 <script>
-let D,C,pick={1:null,2:null};
-const img=d=>'<div class="deck">'+d.map(i=>`<img title="${C[i]?.[0]||i}" src="${C[i]?.[1]||''}" loading="lazy">`).join('')+'</div>';
-const same=(x,y)=>{let s=new Set(x),n=0;y.forEach(c=>s.has(c)&&n++);return n};
+(()=>{
+const $=id=>document.getElementById(id),MIN=30,num=n=>n.toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const pct=(w,g)=>g?(100*w/g).toFixed(1)+'%':'-';
-function tab(n){s1.hidden=n!=1;s2.hidden=n!=2;t1.className=n==1?'on':'';t2.className=n==2?'on':''}
-function topDecks(){const m={};for(const b of D.battles){for(const[d,w]of[[b.a,b.w],[b.b,1-b.w]]){const k=d.join();(m[k]??={d,g:0,w:0});m[k].g++;m[k].w+=w}}
-const arr=Object.values(m).filter(x=>x.g>=15).sort((a,b)=>b.g-a.g).slice(0,50);
-top.innerHTML=arr.map((x,i)=>`<div class="row"><b>#${i+1}</b>${img(x.d)}<div class="stat"><div class="big">${pct(x.w,x.g)}</div>win rate</div><div class="stat"><div class="big">${x.g}</div>games</div></div>`).join('')||'<p>Not enough data yet.</p>'}
-function search(n){const q=document.getElementById('q'+n).value.toLowerCase();const l=document.getElementById('l'+n);
-if(q.length<2){l.innerHTML='';return}
-l.innerHTML=D.players.filter(p=>p.d&&(p.n.toLowerCase().includes(q)||p.tag.toLowerCase().includes(q))).slice(0,30).map(p=>`<div onclick="choose(${n},'${p.tag}')">#${p.r??'?'} ${p.n.replace(/</g,'')} <small>${p.tag}</small></div>`).join('')}
-function choose(n,tag){const p=D.players.find(x=>x.tag==tag);pick[n]=p;document.getElementById('l'+n).innerHTML='';document.getElementById('q'+n).value=p.n;
-document.getElementById('p'+n).innerHTML=`<p>Rank ${p.r??'?'} · ${p.e??''} rating</p>`+img(p.d);match()}
-function record(A,B,min){let g=0,w=0;for(const b of D.battles){if(same(b.a,A)>=min&&same(b.b,B)>=min){g++;w+=b.w}else if(same(b.b,A)>=min&&same(b.a,B)>=min){g++;w+=1-b.w}}return{g,w}}
-function overall(A,min){let g=0,w=0;for(const b of D.battles){if(same(b.a,A)>=min){g++;w+=b.w}if(same(b.b,A)>=min){g++;w+=1-b.w}}return{g,w}}
-function match(){if(!pick[1]||!pick[2])return;const A=pick[1].d,B=pick[2].d;let r,lvl;
-for(lvl of[8,7,6]){r=record(A,B,lvl);if(r.g>=5)break}
-const o1=overall(A,7),o2=overall(B,7),p=r.g?r.w/r.g:0.5;
-out.innerHTML=`<div class="res">${r.g?`<div class="big">${pick[1].n} ${pct(r.w,r.g)} · ${pick[2].n} ${pct(r.g-r.w,r.g)}</div>
-<div class="bar"><i style="width:${p*100}%"></i></div><small>${r.g} games between these decks (${lvl==8?'exact decks':'decks sharing '+lvl+'+ of 8 cards'})</small>
-<p><b>${p>0.5?pick[1].n:p<0.5?pick[2].n:'Nobody'}</b>${p==0.5?' has the edge':'\'s deck has the edge'}</p>`:'<p>No games between these decks yet.</p>'}
-<small>Overall: ${pick[1].n}'s deck ${pct(o1.w,o1.g)} in ${o1.g} games · ${pick[2].n}'s deck ${pct(o2.w,o2.g)} in ${o2.g} games</small></div>`}
-fetch('data/data.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;C=d.cards;upd.textContent='Updated '+d.updated.replace('T',' ')+' UTC';topDecks()}).catch(()=>top.innerHTML='<p>No data yet. Run the "Update stats" action once.</p>')
+let D,C,decks=[],sort='g',pick={};
+const same=(x,s)=>{let n=0;for(const c of x)if(s.has(c))n++;return n};
+const cards=d=>`<div class="cards">${d.map(i=>`<img loading="lazy" alt="${esc(C[i]?.[0]||i)}" title="${esc(C[i]?.[0]||i)}" src="${esc(C[i]?.[1])}">`).join('')}</div>`;
+// average elixir; Mirror has no fixed cost so it is left out. Hidden until the data has costs.
+const elixir=d=>{const v=d.filter(i=>i!=28000006).map(i=>C[i]?.[2]);return v.some(x=>x==null)?'':`<span class="ex cond" title="Average elixir"><i></i>${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}</span>`};
+const medal=['--c:#f5b921;--k:#3a2a00','--c:#c3cad6;--k:#222936','--c:#c9783f;--k:#2e1604'];
+const link=d=>'https://link.clashroyale.com/en/?clashroyale://copyDeck?deck='+d.join(';')+'&l=Royals&tt=159000000';
+const deckCard=(x,i)=>`<article class="dk"><div class="dt"><div class="rb cond" style="${medal[i]||''}">${i+1}</div>${elixir(x.d)}</div>${cards(x.d)}
+<div class="st cond"><span>${pct(x.w,x.g)} <small>WIN RATE</small></span><span>${num(x.g)} <small>MATCHES</small></span></div>
+<div class="bt"><a class="btn w" href="${link(x.d)}" target="_blank" rel="noopener">Open in game</a><button class="btn" data-copy="${esc(x.d.map(c=>C[c]?.[0]).join(', '))}">Copy list</button></div></article>`;
+function build(){const m=new Map();for(const b of D.battles)for(const[d,w]of[[b.a,b.w],[b.b,1-b.w]]){const k=d.join();let o=m.get(k);if(!o)m.set(k,o={k,d,g:0,w:0});o.g++;o.w+=w}
+ decks=[...m.values()].filter(x=>x.g>=MIN).sort((a,b)=>b.g-a.g)}
+function home(){const P=D.players,c=['#f5b921','#c3cad6','#c9783f'];
+ $('pc').textContent=num(P.length);
+ $('pod').innerHTML=[1,0,2].filter(i=>P[i]).map(i=>`<button data-pl="${esc(P[i].tag)}" class="${i?'':'first'}" style="--c:${c[i]}"><div class="av cond">${i+1}</div><div class="nm">${esc(P[i].n)}</div><div class="pts">${num(P[i].e||0)}</div><span class="mute">rating</span></button>`).join('');
+ $('lb').innerHTML=P.slice(3,11).map((p,i)=>`<button data-pl="${esc(p.tag)}"><span class="rk">${i+4}</span><span class="nm">${esc(p.n)}</span><b>${num(p.e||0)}</b></button>`).join('');
+ $('car').innerHTML=decks.slice(0,20).map(deckCard).join('')||'<p class="mute">Not enough matches yet.</p>'}
+function grid(){const f=$('cf').value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+ const a=decks.filter(x=>f.every(q=>x.d.some(c=>(C[c]?.[0]||'').toLowerCase().includes(q))));
+ if(sort=='w')a.sort((x,y)=>y.w/y.g-x.w/x.g);
+ $('grid').innerHTML=a.slice(0,60).map(deckCard).join('')||'<p class="mute">No decks match that.</p>'}
+function record(A,B,min){const a=new Set(A),b=new Set(B);let g=0,w=0;for(const m of D.battles){if(same(m.a,a)>=min&&same(m.b,b)>=min){g++;w+=m.w}else if(same(m.b,a)>=min&&same(m.a,b)>=min){g++;w+=1-m.w}}return{g,w}}
+function overall(A){const a=new Set(A);let g=0,w=0;for(const m of D.battles){if(same(m.a,a)>=7){g++;w+=m.w}if(same(m.b,a)>=7){g++;w+=1-m.w}}return{g,w}}
+let pairs;
+function quiz(){if(!pairs){const top=new Map(decks.slice(0,60).map(x=>[x.k,x])),m=new Map();
+  for(const b of D.battles){let x=b.a.join(),y=b.b.join(),w=b.w;if(x==y||!top.has(x)||!top.has(y))continue;if(x>y){[x,y]=[y,x];w=1-w}const k=x+'|'+y;let o=m.get(k);if(!o)m.set(k,o={A:top.get(x),B:top.get(y),g:0,w:0});o.g++;o.w+=w}
+  pairs=[...m.values()].filter(p=>p.g>=10&&p.w*2!=p.g)}
+ if(!pairs.length){$('qz').hidden=true;return}
+ const p=pairs[Math.random()*pairs.length|0];
+ const show=ch=>{const s=(x,n,w)=>`<button class="side" data-q="${n}" ${ch?'disabled':''} style="${ch&&w*2>p.g?'border-color:var(--green)':''}"><div class="top"><b>DECK ${n}</b>${elixir(x.d)}</div>${cards(x.d)}<div class="st cond" style="margin-bottom:0"><small>WIN RATE</small><span class="${ch&&w*2>p.g?'g':''}">${ch?pct(w,p.g):'?%'}</span></div></button>`;
+  const win=p.w*2>p.g?'A':'B';
+  $('quiz').innerHTML=s(p.A,'A',p.w)+`<b class="cond">${ch?(ch==win?'<span class="g">✓</span>':'<span class="b">✗</span>'):'VS'}</b>`+s(p.B,'B',p.g-p.w)+(ch?`<div class="mute" style="grid-column:1/-1;text-align:center">${ch==win?'Correct!':'Nope.'} Based on ${p.g} matches between these decks.</div>`:'');
+  if(!ch)$('quiz').querySelectorAll('[data-q]').forEach(e=>e.onclick=()=>show(e.dataset.q))};show()}
+function search(n){const q=$('q'+n).value.trim().toLowerCase();
+ $('l'+n).innerHTML=q.length<2?'':D.players.filter(p=>p.n.toLowerCase().includes(q)||p.tag.toLowerCase().includes(q)).slice(0,30).map(p=>`<button data-t="${esc(p.tag)}"><span class="mute">#${p.r??'?'}</span><span class="nm">${esc(p.n)}</span></button>`).join('')||'<button disabled>Not in the top 1000</button>'}
+function choose(n,tag){const p=D.players.find(x=>x.tag==tag);if(!p)return;pick[n]=p;$('l'+n).innerHTML='';$('q'+n).value=p.n;
+ $('p'+n).className=p.d?'':'emp';
+ $('p'+n).innerHTML=p.d?`<div class="top"><div style="min-width:0"><div class="nm">${esc(p.n)}</div><span class="mute">Rank ${p.r??'?'} · ${num(p.e||0)} rating</span></div>${elixir(p.d)}</div>${cards(p.d)}`:'No recent ranked games, so no deck to show.';match()}
+function match(){const[x,y]=[pick[1],pick[2]],o=$('out');o.innerHTML='';if(!x?.d||!y?.d)return;
+ if(x.d.join()==y.d.join()){o.innerHTML='<div class="panel res"><h2>Mirror match</h2><p class="mute">Both players use the same deck, so neither has a deck advantage.</p></div>';return}
+ let r,l;for(l of[8,7,6]){r=record(x.d,y.d,l);if(r.g>=5)break}
+ const o1=overall(x.d),o2=overall(y.d),L=r.g-r.w,n1=esc(x.n),n2=esc(y.n);
+ o.innerHTML=`<div class="panel res">${r.g?`<div class="nums cond"><span class="a">${pct(r.w,r.g)}</span><span class="b">${pct(L,r.g)}</span></div><div class="bar"><i style="width:${100*r.w/r.g}%"></i></div>
+ <h2>${r.w==L?'Dead even':(r.w>L?n1:n2)+"'s deck has the edge"}</h2><p class="mute">${r.g} matches between ${l==8?'these exact decks':`decks sharing at least ${l} of 8 cards with these`}${r.g<20?'. Small sample, so take it lightly.':''}</p>`:'<h2>No matches between these decks yet</h2>'}
+ <p class="mute" style="margin-bottom:0">Against everyone: ${n1}'s deck ${pct(o1.w,o1.g)} (${num(o1.g)} matches) · ${n2}'s deck ${pct(o2.w,o2.g)} (${num(o2.g)} matches)</p></div>`}
+function route(){const v=['home','decks','matchup'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ for(const s of['home','decks','matchup'])$('v-'+s).hidden=s!=v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+v));scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+fetch('data/data.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;C=d.cards;build();home();grid();quiz();
+ $('strip').innerHTML=`<b>${num(D.battles.length)}</b> matches from the top 1000, last 7 days · Updated ${new Date(D.updated).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
+ for(const n of[1,2]){$('q'+n).oninput=()=>search(n);$('l'+n).onclick=e=>{const b=e.target.closest('[data-t]');if(b)choose(n,b.dataset.t)}}
+ $('cf').oninput=grid;$('qn').onclick=quiz;
+ for(const k of['g','w'])$('so-'+k).onclick=()=>{sort=k;$('so-g').classList.toggle('on',k=='g');$('so-w').classList.toggle('on',k=='w');grid()};
+ document.addEventListener('click',e=>{const p=e.target.closest('[data-pl]'),c=e.target.closest('[data-copy]');
+  if(p){location.hash='matchup';choose(1,p.dataset.pl)}
+  if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy list',1200)})})
+}).catch(e=>{console.error(e);$('strip').textContent='Stats could not be loaded. Refresh in a minute.'});
+})();
 </script></body></html>

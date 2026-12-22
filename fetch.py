@@ -55,7 +55,7 @@ def main():
             if len(dm) != 8 or len(do) != 8:
                 continue
             for c in me["cards"] + op["cards"]:
-                cards[str(c["id"])] = [c["name"], c.get("iconUrls", {}).get("medium", "")]
+                cards[str(c["id"])] = [c["name"], c.get("iconUrls", {}).get("medium", ""), c.get("elixirCost")]
             deck = deck or dm
             if me["crowns"] == op["crowns"]:
                 continue
