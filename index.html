@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polta Scout</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0f1420;color:#e8ecf3}
+header{padding:16px 20px;background:#18203a;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:22px}small{color:#9aa6bf}
+nav button{background:#26304f;color:#e8ecf3;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:15px}
+nav button.on{background:#4c7dff}
+main{max-width:1000px;margin:auto;padding:16px}
+.deck{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:400px}
+.deck img{width:100%}
+.row{background:#18203a;border-radius:10px;padding:10px;margin:8px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stat{min-width:90px}.big{font-size:22px;font-weight:700}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+input{width:100%;padding:8px;border-radius:8px;border:0;background:#26304f;color:#fff;font-size:15px;box-sizing:border-box}
+.list{max-height:200px;overflow:auto}.list div{padding:6px;cursor:pointer;border-bottom:1px solid #26304f}.list div:hover{background:#26304f}
+.res{text-align:center;padding:20px;background:#18203a;border-radius:10px;margin-top:16px}
+.bar{height:14px;border-radius:7px;background:#ff5c6c;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#4c7dff}
+@media(max-width:640px){.vs{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Polta Scout</h1><nav><button id="t1" class="on" onclick="tab(1)">Top decks</button> <button id="t2" onclick="tab(2)">Matchup</button></nav><small id="upd"></small></header>
+<main>
+<section id="s1"><small>Top 1000 Path of Legends, last 7 days. Min 15 games.</small><div id="top"></div></section>
+<section id="s2" hidden>
+<div class="vs"><div><b>Player 1</b><input id="q1" placeholder="Search top 1000 name or #tag" oninput="search(1)"><div class="list" id="l1"></div><div id="p1"></div></div>
+<div><b>Player 2</b><input id="q2" placeholder="Search top 1000 name or #tag" oninput="search(2)"><div class="list" id="l2"></div><div id="p2"></div></div></div>
+<div id="out"></div></section>
+</main>
+<script>
+let D,C,pick={1:null,2:null};
+const img=d=>'<div class="deck">'+d.map(i=>`<img title="${C[i]?.[0]||i}" src="${C[i]?.[1]||''}" loading="lazy">`).join('')+'</div>';
+const same=(x,y)=>{let s=new Set(x),n=0;y.forEach(c=>s.has(c)&&n++);return n};
+const pct=(w,g)=>g?(100*w/g).toFixed(1)+'%':'-';
+function tab(n){s1.hidden=n!=1;s2.hidden=n!=2;t1.className=n==1?'on':'';t2.className=n==2?'on':''}
+function topDecks(){const m={};for(const b of D.battles){for(const[d,w]of[[b.a,b.w],[b.b,1-b.w]]){const k=d.join();(m[k]??={d,g:0,w:0});m[k].g++;m[k].w+=w}}
+const arr=Object.values(m).filter(x=>x.g>=15).sort((a,b)=>b.g-a.g).slice(0,50);
+top.innerHTML=arr.map((x,i)=>`<div class="row"><b>#${i+1}</b>${img(x.d)}<div class="stat"><div class="big">${pct(x.w,x.g)}</div>win rate</div><div class="stat"><div class="big">${x.g}</div>games</div></div>`).join('')||'<p>Not enough data yet.</p>'}
+function search(n){const q=document.getElementById('q'+n).value.toLowerCase();const l=document.getElementById('l'+n);
+if(q.length<2){l.innerHTML='';return}
+l.innerHTML=D.players.filter(p=>p.d&&(p.n.toLowerCase().includes(q)||p.tag.toLowerCase().includes(q))).slice(0,30).map(p=>`<div onclick="choose(${n},'${p.tag}')">#${p.r??'?'} ${p.n.replace(/</g,'')} <small>${p.tag}</small></div>`).join('')}
+function choose(n,tag){const p=D.players.find(x=>x.tag==tag);pick[n]=p;document.getElementById('l'+n).innerHTML='';document.getElementById('q'+n).value=p.n;
+document.getElementById('p'+n).innerHTML=`<p>Rank ${p.r??'?'} · ${p.e??''} rating</p>`+img(p.d);match()}
+function record(A,B,min){let g=0,w=0;for(const b of D.battles){if(same(b.a,A)>=min&&same(b.b,B)>=min){g++;w+=b.w}else if(same(b.b,A)>=min&&same(b.a,B)>=min){g++;w+=1-b.w}}return{g,w}}
+function overall(A,min){let g=0,w=0;for(const b of D.battles){if(same(b.a,A)>=min){g++;w+=b.w}if(same(b.b,A)>=min){g++;w+=1-b.w}}return{g,w}}
+function match(){if(!pick[1]||!pick[2])return;const A=pick[1].d,B=pick[2].d;let r,lvl;
+for(lvl of[8,7,6]){r=record(A,B,lvl);if(r.g>=5)break}
+const o1=overall(A,7),o2=overall(B,7),p=r.g?r.w/r.g:0.5;
+out.innerHTML=`<div class="res">${r.g?`<div class="big">${pick[1].n} ${pct(r.w,r.g)} · ${pick[2].n} ${pct(r.g-r.w,r.g)}</div>
+<div class="bar"><i style="width:${p*100}%"></i></div><small>${r.g} games between these decks (${lvl==8?'exact decks':'decks sharing '+lvl+'+ of 8 cards'})</small>
+<p><b>${p>0.5?pick[1].n:p<0.5?pick[2].n:'Nobody'}</b>${p==0.5?' has the edge':'\'s deck has the edge'}</p>`:'<p>No games between these decks yet.</p>'}
+<small>Overall: ${pick[1].n}'s deck ${pct(o1.w,o1.g)} in ${o1.g} games · ${pick[2].n}'s deck ${pct(o2.w,o2.g)} in ${o2.g} games</small></div>`}
+fetch('data/data.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;C=d.cards;upd.textContent='Updated '+d.updated.replace('T',' ')+' UTC';topDecks()}).catch(()=>top.innerHTML='<p>No data yet. Run the "Update stats" action once.</p>')
+</script></body></html>
